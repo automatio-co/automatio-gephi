@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GEPHI_VERSION: 0.11.4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: mvn -B -ntp package
+      - name: Get Gephi
+        run: |
+          mkdir "$RUNNER_TEMP/gephi"
+          curl -fsSL "https://github.com/gephi/gephi/releases/download/v$GEPHI_VERSION/gephi-$GEPHI_VERSION-linux-x64.tar.gz" | tar xz -C "$RUNNER_TEMP/gephi" --strip-components=1
+          sudo apt-get update -q
+          sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0
+      - name: Use the plugin in Gephi
+        run: xvfb-run -s "-screen 0 1360x1100x24" node e2e/run.mjs
+        env:
+          GEPHI: ${{ runner.temp }}/gephi
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: screens
+          path: target/e2e
