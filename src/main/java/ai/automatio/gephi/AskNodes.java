@@ -3,6 +3,7 @@
 
 package ai.automatio.gephi;
 
+import java.awt.EventQueue;
 import java.util.List;
 import javax.swing.Icon;
 import org.gephi.datalab.spi.ContextMenuItemManipulator;
@@ -43,7 +44,9 @@ public class AskNodes implements GraphContextMenuItem, NodesManipulator {
 
     @Override
     public void execute() {
-        AnswersTopComponent.openWindow().ask(List.of(nodes));
+        List<Node> asked = List.of(nodes);
+        // Gephi calls this on a thread of its own.
+        EventQueue.invokeLater(() -> AnswersTopComponent.openWindow().ask(asked));
     }
 
     @Override

@@ -214,6 +214,7 @@ public class Drive {
         ui(() -> { text("automatio.question").setText("<html><b>What is published?"); return null; });
         mode("503");
         press("Ask");
+        check("the new question is the chosen one", ui(() -> ((JList<?>) find(c -> "automatio.questions".equals(c.getName()))).getSelectedIndex()) == 0);
         waitFor("the trouble to show", () -> answer().contains("automatio.ai has a problem (503)"));
         check("a question with markup is text", answer().contains("&lt;html&gt;"));
         shot("trouble");
@@ -283,7 +284,7 @@ public class Drive {
     }
 
     private static Graph createGraph() throws Exception {
-        ui(() -> { Lookup.getDefault().lookup(ProjectController.class).newProject(); return null; });
+        Lookup.getDefault().lookup(ProjectController.class).newProject();
         GraphModel model = Lookup.getDefault().lookup(GraphController.class).getGraphModel();
         model.getNodeTable().addColumn("Full name", String.class);
         Graph graph = model.getGraph();
